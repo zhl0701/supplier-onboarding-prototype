@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>供应商入驻管理系统 | Universes Factory 平台</title>
+<style>
+/* ===== Design Tokens (baojiaai.com aligned) ===== */
+:root {
+  --primary: #3b82f6;
+  --primary-50: #eff6ff;
+  --primary-100: #dbeafe;
+  --primary-500: #3b82f6;
+  --primary-600: #2563eb;
+  --primary-700: #1d4ed8;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --red-50: #fef2f2;
+  --red-100: #fee2e2;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --green-50: #f0fdf4;
+  --green-100: #d1fae5;
+  --green-500: #10b981;
+  --green-600: #059669;
+  --amber-50: #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+
+  --sidebar-bg: #fafafa;
+  --sidebar-fg: #3f3f46;
+  --sidebar-border: #e4e4e7;
+  --sidebar-width: 220px;
+  --card-radius: 12px;
+  --radius: 8px;
+  --content-max-width: 920px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--gray-400)}
+
+/* ===== Layout ===== */
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ===== Top Bar ===== */
+.top-bar {
+  flex-shrink: 0;
+  height: 56px;
+  border-bottom: 1px solid var(--gray-200);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+}
+.top-bar .brand {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray-900);
+  white-space: nowrap;
+}
+.top-bar .brand-accent {
+  color: var(--primary);
+}
+.top-bar .divider {
+  width: 1px;
+  height: 24px;
+  background: var(--gray-200);
+  flex-shrink: 0;
+}
+.top-bar h1 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-700);
+  flex: 1;
+}
+
+/* ===== Main Layout ===== */
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ===== Sidebar (6-page nav) ===== */
+.sidebar {
+  flex-shrink: 0;
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px;
+  overflow-y: auto;
+}
+.sidebar-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: 8px 12px 4px;
+}
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sidebar-fg);
+  transition: all .15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover{background:var(--gray-100);color:var(--gray-900)}
+.nav-item.active{background:var(--primary-50);color:var(--primary);font-weight:600}
+.nav-item .nav-icon{font-size:16px;flex-shrink:0;width:20px;text-align:center}
+.nav-item .nav-label{flex:1}
+.nav-item .nav-status{font-size:10px;padding:2px 6px;border-radius:10px;background:var(--gray-100);color:var(--gray-500)}
+.nav-item .nav-status.success{background:var(--green-100);color:var(--green-600)}
+.nav-item .nav-status.error{background:var(--red-100);color:var(--red-500)}
+
+/* ===== Content Area ===== */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.content-inner {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 28px 32px 120px;
+}
+
+/* ===== Page Views ===== */
+.page-view{display:none}
+.page-view.active{display:block}
+
+/* ===== Status Pages (审核中 / 未通过 / 通过) ===== */
+.status-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  padding: 60px 24px;
+}
+.status-page .icon{font-size:64px;margin-bottom:16px;display:block}
+.status-page h2{font-size:22px;font-weight:700;color:var(--gray-900);margin-bottom:8px}
+.status-page p{font-size:14px;color:var(--gray-500);max-width:460px;line-height:1.6}
+.status-page .action-link{
+  display:inline-block;margin-top:16px;padding:6px 16px;
+  border-radius:var(--radius);border:1px solid var(--primary);
+  color:var(--primary);font-size:13px;font-weight:500;cursor:pointer;
+  text-decoration:none;background:#fff;transition:all .15s
+}
+.status-page .action-link:hover{background:var(--primary-50)}
+
+/* ===== Placeholder Page (供应商列表) ===== */
+.placeholder-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: var(--gray-400);
+  font-size: 15px;
+}
+
+/* ===== Module Card ===== */
+.module-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  margin-bottom: 20px;
+  transition: box-shadow .2s;
+}
+.module-card:focus-within{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.module-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.module-card-header h2{font-size:15px;font-weight:600;color:var(--gray-900)}
+.module-card-body{padding:24px}
+
+/* ===== Form Fields ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.form-grid .full{grid-column:1/-1}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:13px;font-weight:500;color:var(--gray-700)}
+.form-label .req{color:var(--red-500);margin-left:2px}
+.form-label .tooltip-wrap{vertical-align:middle;margin-left:4px}
+.form-input{
+  height:40px;padding:0 12px;border:1px solid var(--gray-300);border-radius:var(--radius);
+  font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s;background:#fff;
+  color:var(--gray-900);width:100%
+}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(59,130,246,.12)}
+.form-input.error{border-color:var(--red-500);box-shadow:0 0 0 2px rgba(239,68,68,.1)}
+.form-input::placeholder{color:var(--gray-400)}
+.form-input:disabled{background:var(--gray-50);color:var(--gray-400);cursor:not-allowed}
+.field-hint{
+  font-size:11px;color:var(--gray-400);margin-top:2px;line-height:1.4;
+  max-height:0;overflow:hidden;transition:max-height .2s ease,opacity .15s;opacity:0
+}
+.form-group:hover .field-hint,
+.form-group:focus-within .field-hint{
+  max-height:40px;opacity:1
+}
+.field-hint.error-hint{color:var(--red-500)}
+
+textarea.form-input{height:auto;padding:8px 12px;resize:none;line-height:1.5}
+select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px}
+
+.char-count{
+  text-align:right;font-size:11px;color:var(--gray-400);margin-top:2px
+}
+.char-count .current{color:var(--gray-600)}
+.error-msg{font-size:12px;color:var(--red-500);display:none;margin-top:2px;align-items:flex-start;gap:4px;line-height:1.4}
+.error-msg.show{display:flex}
+
+/* ===== Tag/Chip Selector ===== */
+.tag-group{display:flex;flex-wrap:wrap;gap:8px}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
+  border:1px solid var(--gray-300);border-radius:20px;font-size:13px;
+  cursor:pointer;transition:all .15s;background:#fff;color:var(--gray-600);user-select:none
+}
+.tag:hover{border-color:var(--primary);background:var(--primary-50)}
+.tag.selected{border-color:var(--primary);background:var(--primary-50);color:var(--primary)}
+.tag input{display:none}
+.tag.disabled{cursor:not-allowed;opacity:.5}
+
+/* ===== Upload ===== */
+.upload-block{margin-bottom:4px}
+.upload-zone{
+  border:2px dashed var(--gray-300);border-radius:var(--card-radius);
+  padding:24px 20px;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--gray-50);position:relative
+}
+.upload-zone:hover{border-color:var(--primary);background:var(--primary-50)}
+.upload-zone .icon{font-size:32px;color:var(--gray-400);margin-bottom:4px;display:block}
+.upload-zone .title{font-size:13px;font-weight:500;color:var(--gray-600)}
+.upload-zone .hint{font-size:11px;color:var(--gray-400);margin-top:2px}
+.upload-zone.disabled{cursor:not-allowed;opacity:.5;pointer-events:none}
+.upload-zone input[type=file]{display:none}
+
+.file-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.file-card{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid var(--gray-200);border-radius:var(--radius);
+  padding:8px 12px;background:#fff;position:relative;
+  transition:box-shadow .15s;width:100%;max-width:400px
+}
+.file-card:hover{box-shadow:var(--shadow-sm)}
+.file-card .thumb{
+  width:40px;height:40px;border-radius:6px;object-fit:cover;
+  background:var(--gray-100);flex-shrink:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--primary);
+  font-size:24px
+}
+.file-card .info{flex:1;min-width:0}
+.file-card .name{font-size:13px;font-weight:500;color:var(--gray-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-card .meta{font-size:11px;color:var(--gray-400)}
+.file-card .actions{display:flex;gap:4px;opacity:0;transition:opacity .15s;flex-shrink:0}
+.file-card:hover .actions{opacity:1}
+.file-card .btn-icon{
+  width:28px;height:28px;border:none;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s;background:transparent;
+  font-size:16px;color:var(--gray-400)
+}
+.file-card .btn-icon:hover{background:var(--gray-100)}
+.file-card .btn-icon.danger:hover{background:var(--red-50);color:var(--red-500)}
+
+.add-more-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:13px;color:var(--primary);cursor:pointer;
+  border:none;background:none;padding:4px 0;margin-top:8px;font-weight:500
+}
+.add-more-btn:hover{color:var(--primary-600)}
+.add-more-btn:disabled{color:var(--gray-400);cursor:not-allowed}
+
+/* ===== Revise Page: Error field highlight ===== */
+.revise-field-error .form-input{
+  border-color:var(--red-500);
+  box-shadow:0 0 0 2px rgba(239,68,68,.1);
+}
+.revise-field-error .field-hint{color:var(--red-500)}
+.revise-error-reason{
+  background:var(--red-50);border:1px solid var(--red-100);border-radius:var(--radius);
+  padding:10px 14px;margin-top:6px;
+}
+.revise-error-reason .reason-title{font-size:12px;font-weight:600;color:var(--red-600);margin-bottom:2px}
+.revise-error-reason .reason-detail{font-size:12px;color:var(--gray-600);line-height:1.4}
+.revise-error-reason .reason-suggest{font-size:12px;color:var(--primary-600);margin-top:4px}
+
+.revise-notice{
+  background:var(--gray-100);border-radius:var(--radius);
+  padding:10px 14px;font-size:12px;color:var(--gray-500);line-height:1.5;
+  margin-bottom:20px;text-align:center
+}
+
+/* ===== Bottom Actions ===== */
+.bottom-actions{
+  background:#fff;border:1px solid var(--gray-200);border-radius:var(--card-radius);
+  padding:16px 24px;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:24px
+}
+.btn{
+  height:40px;padding:0 24px;border-radius:var(--radius);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;
+  border:none;outline:none;white-space:nowrap
+}
+.btn:disabled{cursor:not-allowed;opacity:.5}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--primary-600)}
+.btn-secondary{background:#fff;border:1px solid var(--gray-300);color:var(--gray-700)}
+.btn-secondary:hover:not(:disabled){background:var(--gray-50)}
+.btn-loading{position:relative;color:transparent!important;pointer-events:none}
+.btn-loading::after{
+  content:'';position:absolute;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;
+  top:50%;left:50%;margin:-8px 0 0 -8px
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Toast ===== */
+.toast-container{
+  position:fixed;top:16px;right:16px;z-index:10000;
+  display:flex;flex-direction:column;gap:8px;pointer-events:none
+}
+.toast{
+  padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;
+  color:#fff;box-shadow:var(--shadow-md);
+  transform:translateX(120%);transition:transform .3s ease;pointer-events:auto;
+  max-width:360px;display:flex;align-items:center;gap:8px;line-height:1.3
+}
+.toast.show{transform:translateX(0)}
+.toast.success{background:var(--green-500)}
+.toast.error{background:var(--red-500)}
+.toast.info{background:var(--primary)}
+
+/* ===== Modal / Overlay ===== */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9000;
+  display:none;align-items:center;justify-content:center;
+  padding:24px;animation:fadeIn .15s
+}
+.overlay.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:var(--card-radius);box-shadow:var(--shadow-lg);
+  max-width:480px;width:100%;max-height:80vh;overflow-y:auto
+}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;border-bottom:1px solid var(--gray-100)
+}
+.modal-header h3{font-size:16px;font-weight:600}
+.modal-close{width:32px;height:32px;border:none;background:none;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gray-400)}
+.modal-close:hover{background:var(--gray-100);color:var(--gray-600)}
+.modal-body{padding:24px}
+.modal-footer{
+  display:flex;gap:10px;justify-content:flex-end;
+  padding:12px 24px;border-top:1px solid var(--gray-100)
+}
+.modal-footer .btn{height:36px;padding:0 16px;font-size:13px}
+
+/* ===== Lightbox ===== */
+.lightbox{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;
+  display:none;align-items:center;justify-content:center;padding:24px
+}
+.lightbox.show{display:flex}
+.lightbox-content{
+  background:#fff;border-radius:var(--card-radius);overflow:hidden;
+  max-width:80vw;max-height:85vh;display:flex;flex-direction:column
+}
+.lightbox-img{max-height:65vh;object-fit:contain;padding:20px;background:var(--gray-50)}
+.lightbox-info{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;border-top:1px solid var(--gray-100);font-size:13px;color:var(--gray-600);
+  background:#fff
+}
+.lightbox-close{
+  width:32px;height:32px;border:none;background:none;cursor:pointer;
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  color:var(--gray-400);position:absolute;top:24px;right:24px
+}
+.lightbox-close:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* ===== Tooltip (fixed positioning via JS) ===== */
+.tooltip-wrap{position:relative;display:inline-flex}
+.tooltip-icon{
+  width:16px;height:16px;border-radius:50%;border:1px solid var(--gray-400);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--gray-400);cursor:help;flex-shrink:0
+}
+.tooltip-bubble{
+  position:fixed;
+  background:var(--gray-800);color:#fff;font-size:12px;line-height:1.4;
+  padding:8px 12px;border-radius:6px;width:260px;text-align:left;
+  pointer-events:none;opacity:0;transition:opacity .15s;z-index:100;font-weight:400;
+  white-space:normal;
+  transform:translateX(-50%);
+  max-width:280px
+}
+
+/* ===== Agreement Checkbox ===== */
+.agreement{display:flex;align-items:flex-start;gap:8px;padding:10px 0}
+.agreement input[type=checkbox]{margin-top:3px;width:16px;height:16px;accent-color:var(--primary);flex-shrink:0}
+.agreement label{font-size:13px;color:var(--gray-600);cursor:pointer;line-height:1.4}
+.agreement label a{color:var(--primary);text-decoration:none}
+.agreement label a:hover{text-decoration:underline}
+.agreement.error label{color:var(--red-500)}
+
+/* ===== Agreement Modal Content ===== */
+.agreement-text{
+  max-height:400px;overflow-y:auto;padding:0 4px;
+  font-size:13px;line-height:1.7;color:var(--gray-600)
+}
+.agreement-text h4{font-size:14px;font-weight:600;margin:16px 0 8px;color:var(--gray-800)}
+.agreement-text p{margin-bottom:8px}
+
+.page-footer{text-align:center;padding:32px 0 12px;font-size:11px;color:var(--gray-400)}
+</style>
+</head>
+<body>
+
+<!-- ========== Toast ========== -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ========== Confirm Modal ========== -->
+<div id="confirm-overlay" class="overlay" onclick="if(event.target===this)closeConfirm()">
+  <div class="modal">
+    <div class="modal-header"><h3 id="confirm-title">确认提交</h3><button class="modal-close" onclick="closeConfirm()">✕</button></div>
+    <div class="modal-body" id="confirm-body">
+      <div style="text-align:center;padding:8px 0">
+        <span style="font-size:48px;color:var(--primary);display:block;margin-bottom:12px">📋</span>
+        <p id="confirm-text" style="font-size:14px;font-weight:500;margin-bottom:4px">确认提交入驻申请</p>
+        <p id="confirm-sub" style="font-size:13px;color:var(--gray-500)">提交后将进入审核流程，预计3个工作日内完成。<br>审核期间无法修改信息。</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-primary" id="confirm-submit-btn" onclick="doSubmit()">确认提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Leave Confirm Modal ========== -->
+<div id="leave-overlay" class="overlay" onclick="if(event.target===this)closeLeaveConfirm()">
+  <div class="modal">
+    <div class="modal-header"><h3>离开确认</h3><button class="modal-close" onclick="closeLeaveConfirm()">✕</button></div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:8px 0">
+        <span style="font-size:48px;color:var(--amber-500);display:block;margin-bottom:12px">⚠️</span>
+        <p style="font-size:14px;font-weight:500;margin-bottom:4px">当前信息还未提交</p>
+        <p style="font-size:13px;color:var(--gray-500)">离开此页面后填写的所有信息将不会保存，<br>请仔细考虑是否要离开。</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeLeaveConfirm()">继续填写</button>
+      <button class="btn btn-secondary" id="leave-confirm-btn" onclick="doLeave()">确定离开</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Agreement Modal ========== -->
+<div id="agreement-overlay" class="overlay" onclick="if(event.target===this)closeAgreement()">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header"><h3>供应商入驻协议</h3><button class="modal-close" onclick="closeAgreement()">✕</button></div>
+    <div class="modal-body">
+      <div class="agreement-text">
+        <p style="color:var(--gray-400);text-align:center;padding:60px 0;font-size:14px">
+          📄 协议信息待补充，请联系法务部门提供正式版本
+        </p>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeAgreement()">我知道了</button></div>
+  </div>
+</div>
+
+<!-- ========== Lightbox ========== -->
+<div id="lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div class="lightbox-content">
+    <img id="lightbox-img" class="lightbox-img" src="" alt="预览">
+    <div class="lightbox-info">
+      <span id="lightbox-name"></span>
+      <span id="lightbox-size"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE WRAPPER ========== -->
+<div class="page-wrapper">
+
+  <!-- ===== Top Bar ===== -->
+  <header class="top-bar">
+    <span class="brand"><span class="brand-accent">Universes</span> Factory</span>
+    <div class="divider"></div>
+    <h1>供应商入驻管理系统</h1>
+  </header>
+
+  <div class="main-layout">
+
+    <!-- ===== Sidebar (6-page nav) ===== -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-label">页面导航</div>
+      <div class="sidebar-nav">
+        <button class="nav-item active" data-view="apply" onclick="switchView('apply')">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">入驻申请</span>
+        </button>
+        <button class="nav-item" data-view="reviewing" onclick="switchView('reviewing')">
+          <span class="nav-icon">⏳</span>
+          <span class="nav-label">审核中</span>
+        </button>
+        <button class="nav-item" data-view="rejected" onclick="switchView('rejected')">
+          <span class="nav-icon">❌</span>
+          <span class="nav-label">审核未通过</span>
+        </button>
+        <button class="nav-item" data-view="revise" onclick="switchView('revise')">
+          <span class="nav-icon">✏️</span>
+          <span class="nav-label">修改入驻信息</span>
+        </button>
+        <button class="nav-item" data-view="approved" onclick="switchView('approved')">
+          <span class="nav-icon">✅</span>
+          <span class="nav-label">审核通过</span>
+        </button>
+        <button class="nav-item" data-view="list" onclick="switchView('list')">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">供应商列表</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===== Content Area ===== -->
+    <main class="content-area" id="content-area">
+
+      <!-- ============================================================ -->
+      <!-- VIEW ①: 入驻申请 -->
+      <!-- ============================================================ -->
+      <div class="page-view active" id="view-apply">
+        <div class="content-inner" id="apply-inner">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+            <div>
+              <h1 style="font-size:24px;font-weight:700;color:var(--gray-900)">供应商入驻申请</h1>
+              <p style="font-size:13px;color:var(--gray-500);margin-top:2px">填写企业信息并提交审核</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="btn btn-secondary" onclick="fillApplyDemoData()" id="btn-fill-apply" style="height:36px;padding:0 16px;font-size:12px">🪄 一键填充演示数据</button>
+              <div class="tooltip-wrap">
+                <span class="tooltip-icon" style="font-size:12px">?</span>
+                <div class="tooltip-bubble" style="width:200px">点击后自动填充示例数据，方便体验完整交互流程</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ①: 企业基本信息 -->
+          <div class="module-card" id="apply-sec-basic">
+            <div class="module-card-header">
+              <h2>企业基本信息</h2>
+              <div class="tooltip-wrap" style="margin-left:auto">
+                <span class="tooltip-icon">?</span>
+                <div class="tooltip-bubble">正式产品中，填写统一社会信用代码后会自动通过工商接口核验企业信息</div>
+              </div>
+            </div>
+            <div class="module-card-body">
+              <div class="form-grid">
+                <div class="full" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                  <div class="form-group">
+                    <label class="form-label">公司名称 <span class="req">*</span></label>
+                    <input class="form-input" id="a-company" placeholder="请输入公司全称" maxlength="100">
+                    <div class="field-hint">请填写与营业执照一致的公司全称，2-100个字符</div>
+                    <div class="error-msg" id="err-a-company">⚠ 请输入公司名称</div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">
+                      统一社会信用代码 <span class="req">*</span>
+                      <span class="tooltip-wrap">
+                        <span class="tooltip-icon" style="font-size:9px">?</span>
+                        <div class="tooltip-bubble">正式产品中会调用工商数据接口校验信用代码的真实性和有效性</div>
+                      </span>
+                    </label>
+                    <input class="form-input" id="a-credit" placeholder="请输入18位统一社会信用代码" maxlength="18" style="text-transform:uppercase">
+                    <div class="field-hint">18位数字和大写字母，与营业执照一致</div>
+                    <div class="error-msg" id="err-a-credit">⚠ 请输入18位有效的统一社会信用代码</div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">公司简称</label>
+                  <input class="form-input" id="a-shortname" placeholder="便于展示的公司简称" maxlength="30">
+                  <div class="field-hint">选填，用于在供应商列表中展示</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">所在地区 <span class="req">*</span></label>
+                  <div style="display:flex;gap:8px">
+                    <select class="form-input" id="a-province" style="flex:1">
+                      <option value="">省/直辖市</option>
+                      <option>广东省</option><option>浙江省</option><option>江苏省</option><option>上海市</option><option>北京市</option><option>山东省</option>
+                    </select>
+                    <select class="form-input" id="a-city" style="flex:1">
+                      <option value="">市</option>
+                      <option>深圳市</option><option>东莞市</option><option>广州市</option><option>佛山市</option><option>中山市</option>
+                    </select>
+                  </div>
+                  <div class="error-msg" id="err-a-region">⚠ 请选择所在地区</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">详细地址</label>
+                  <input class="form-input" id="a-address" placeholder="街道、门牌号、楼层等" maxlength="200">
+                  <div class="field-hint">选填，精确到门牌号</div>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">公司简介</label>
+                  <textarea class="form-input" id="a-desc" rows="3" maxlength="500" placeholder="简要描述公司的业务范围、核心优势等"></textarea>
+                  <div class="char-count"><span class="current" id="a-desc-count">0</span>/500</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">成立时间</label>
+                  <input class="form-input" id="a-date" type="text" placeholder="选择日期" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'" max="2026-06-19">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">员工人数</label>
+                  <select class="form-input" id="a-employees">
+                    <option value="">请选择</option>
+                    <option>1-10人</option><option>11-50人</option><option>51-200人</option><option>201-500人</option><option>500人以上</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">公司网址</label>
+                  <input class="form-input" id="a-website" placeholder="https://" type="url">
+                  <div class="field-hint">必须以 http:// 或 https:// 开头</div>
+                  <div class="error-msg" id="err-a-website">⚠ 请输入正确的网址，以 http:// 或 https:// 开头</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ②: 联系信息 -->
+          <div class="module-card" id="apply-sec-contact">
+            <div class="module-card-header"><h2>联系信息</h2></div>
+            <div class="module-card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">联系人 <span class="req">*</span></label>
+                  <input class="form-input" id="a-contact" placeholder="请输入联系人姓名" maxlength="20">
+                  <div class="field-hint">2-20字真实姓名</div>
+                  <div class="error-msg" id="err-a-contact">⚠ 请输入2-20字的真实姓名</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">联系电话 <span class="req">*</span></label>
+                  <input class="form-input" id="a-phone" placeholder="请输入手机号或座机（区号-号码）" type="tel" maxlength="15">
+                  <div class="field-hint">只允许输入数字和短横线（-），如 13800138000 或 0755-88888888</div>
+                  <div class="error-msg" id="err-a-phone">⚠ 请输入11位手机号或带区号的座机号</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">联系邮箱 <span class="req">*</span></label>
+                  <input class="form-input" id="a-email" placeholder="请输入邮箱地址" type="email">
+                  <div class="field-hint">标准邮箱格式，如 name@example.com</div>
+                  <div class="error-msg" id="err-a-email">⚠ 请输入正确的邮箱地址</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">职位</label>
+                  <input class="form-input" id="a-position" placeholder="如：销售经理" maxlength="30">
+                  <div class="field-hint">选填</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ③: 经营能力 -->
+          <div class="module-card" id="apply-sec-capability">
+            <div class="module-card-header">
+              <h2>经营能力</h2>
+              <div class="tooltip-wrap" style="margin-left:auto">
+                <span class="tooltip-icon">?</span>
+                <div class="tooltip-bubble">展示供应商的加工能力和业务范围，帮助采购方快速筛选匹配</div>
+              </div>
+            </div>
+            <div class="module-card-body" style="display:flex;flex-direction:column;gap:20px">
+              <div>
+                <label class="form-label" style="margin-bottom:8px">产品类别 <span class="req">*</span></label>
+                <div class="tag-group" id="a-categories">
+                  <label class="tag"><input type="checkbox">CNC 加工</label>
+                  <label class="tag"><input type="checkbox">注塑成型</label>
+                  <label class="tag"><input type="checkbox">压铸</label>
+                  <label class="tag"><input type="checkbox">钣金加工</label>
+                  <label class="tag"><input type="checkbox">3D 打印</label>
+                  <label class="tag"><input type="checkbox">机械制造</label>
+                  <label class="tag"><input type="checkbox">电子元器件</label>
+                  <label class="tag"><input type="checkbox">包装物流</label>
+                  <label class="tag"><input type="checkbox">模具制造</label>
+                  <label class="tag"><input type="checkbox">表面处理</label>
+                </div>
+                <div class="error-msg" id="err-a-categories">⚠ 请至少选择一个产品类别</div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:8px">服务能力</label>
+                <div class="tag-group" id="a-services">
+                  <label class="tag"><input type="checkbox">CAD/STEP 报价</label>
+                  <label class="tag"><input type="checkbox">跨境出口</label>
+                  <label class="tag"><input type="checkbox">OEM/ODM 支持</label>
+                  <label class="tag"><input type="checkbox">设计服务</label>
+                  <label class="tag"><input type="checkbox">免费样品</label>
+                  <label class="tag"><input type="checkbox">小批量定制</label>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:8px">最小起订量</label>
+                <div class="tag-group" id="a-moq">
+                  <label class="tag"><input type="radio" name="a-moq">不限</label>
+                  <label class="tag"><input type="radio" name="a-moq">1 件</label>
+                  <label class="tag"><input type="radio" name="a-moq" checked>&lt; 100 件</label>
+                  <label class="tag"><input type="radio" name="a-moq">&lt; 500 件</label>
+                  <label class="tag"><input type="radio" name="a-moq">&lt; 1000 件</label>
+                  <label class="tag"><input type="radio" name="a-moq">1000+ 件</label>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:8px">交货周期 <span class="tooltip-wrap"><span class="tooltip-icon" style="font-size:9px">?</span><div class="tooltip-bubble">单选，选择常规交货周期</div></span></label>
+                <div class="tag-group" id="a-leadtime">
+                  <label class="tag"><input type="radio" name="a-leadtime">3 天</label>
+                  <label class="tag"><input type="radio" name="a-leadtime">7 天</label>
+                  <label class="tag"><input type="radio" name="a-leadtime">15 天</label>
+                  <label class="tag"><input type="radio" name="a-leadtime">30 天</label>
+                  <label class="tag"><input type="radio" name="a-leadtime">45 天以上</label>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:4px">主要产品 / 服务描述</label>
+                <textarea class="form-input" id="a-products" rows="3" maxlength="500" placeholder="描述您的主要产品或服务" style="width:100%"></textarea>
+                <div class="char-count"><span class="current" id="a-prod-count">0</span>/500</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ④: 资质上传 -->
+          <div class="module-card">
+            <div class="module-card-header">
+              <h2>资质上传</h2>
+              <span style="font-size:11px;color:var(--gray-400);margin-left:auto">支持 PDF / JPG / PNG，单文件 ≤ 5MB</span>
+            </div>
+            <div class="module-card-body" style="display:flex;flex-direction:column;gap:20px">
+              <div class="upload-block" data-upload="a-bizLicense" data-max="1" data-required="true">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">营业执照 <span class="req">*</span></span>
+                  <div class="tooltip-wrap">
+                    <span class="tooltip-icon">?</span>
+                    <div class="tooltip-bubble">请上传清晰的企业营业执照扫描件或照片，正式产品中上传后可自动 OCR 识别公司信息</div>
+                  </div>
+                </div>
+                <div class="file-grid" id="files-a-bizLicense"></div>
+                <div class="upload-zone" id="zone-a-bizLicense" onclick="triggerUpload('a-bizLicense')">
+                  <span class="icon">☁️</span>
+                  <div class="title">点击上传或拖拽文件</div>
+                  <div class="hint">PDF、JPG、PNG（建议 1200×800 以上）</div>
+                </div>
+                <div class="error-msg" id="err-a-bizLicense">⚠ 请上传营业执照</div>
+                <input type="file" id="input-a-bizLicense" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('a-bizLicense', this)">
+              </div>
+              <div class="upload-block" data-upload="a-industryLic" data-max="5" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">行业许可证</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多5张）</span>
+                </div>
+                <div class="file-grid" id="files-a-industryLic"></div>
+                <div class="upload-zone" id="zone-a-industryLic" onclick="triggerUpload('a-industryLic')">
+                  <span class="icon">☁️</span>
+                  <div class="title">点击上传或拖拽文件</div>
+                  <div class="hint">如医疗器械生产许可证、食品生产许可证等</div>
+                </div>
+                <input type="file" id="input-a-industryLic" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('a-industryLic', this)">
+              </div>
+              <div class="upload-block" data-upload="a-cert" data-max="10" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">认证证书</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多10张）</span>
+                </div>
+                <div class="file-grid" id="files-a-cert"></div>
+                <div class="upload-zone" id="zone-a-cert" onclick="triggerUpload('a-cert')">
+                  <span class="icon">☁️</span>
+                  <div class="title">点击上传或拖拽文件</div>
+                  <div class="hint">如 ISO 9001、IATF 16949 等体系认证</div>
+                </div>
+                <input type="file" id="input-a-cert" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('a-cert', this)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ⑤: 企业照片 -->
+          <div class="module-card">
+            <div class="module-card-header">
+              <h2>企业照片</h2>
+              <span style="font-size:11px;color:var(--gray-400);margin-left:auto">支持 JPG / PNG，单张 ≤ 5MB</span>
+            </div>
+            <div class="module-card-body" style="display:flex;flex-direction:column;gap:20px">
+              <div class="upload-block" data-upload="a-storefront" data-max="1" data-required="true">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">公司门头照 <span class="req">*</span></span>
+                  <span style="font-size:11px;color:var(--gray-400)">（建议 1200×800px，横版）</span>
+                </div>
+                <div class="file-grid" id="files-a-storefront"></div>
+                <div class="upload-zone" id="zone-a-storefront" onclick="triggerUpload('a-storefront')">
+                  <span class="icon">🖼️</span>
+                  <div class="title">点击上传门头照片</div>
+                  <div class="hint">仅支持 JPG、PNG 格式</div>
+                </div>
+                <div class="error-msg" id="err-a-storefront">⚠ 请上传公司门头照</div>
+                <input type="file" id="input-a-storefront" accept=".jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('a-storefront', this)">
+              </div>
+              <div class="upload-block" data-upload="a-workshop" data-max="8" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">办公 / 生产环境</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多8张）</span>
+                </div>
+                <div class="file-grid" id="files-a-workshop"></div>
+                <div class="upload-zone" id="zone-a-workshop" onclick="triggerUpload('a-workshop')">
+                  <span class="icon">🏭</span>
+                  <div class="title">点击上传</div>
+                  <div class="hint">展示工厂车间、办公环境等</div>
+                </div>
+                <input type="file" id="input-a-workshop" accept=".jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('a-workshop', this)">
+              </div>
+              <div class="upload-block" data-upload="a-product" data-max="8" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">产品照片</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多8张）</span>
+                </div>
+                <div class="file-grid" id="files-a-product"></div>
+                <div class="upload-zone" id="zone-a-product" onclick="triggerUpload('a-product')">
+                  <span class="icon">📦</span>
+                  <div class="title">点击上传</div>
+                  <div class="hint">展示主要产品实物照片</div>
+                </div>
+                <input type="file" id="input-a-product" accept=".jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('a-product', this)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Agreement + Submit -->
+          <div class="agreement" id="a-agreement-wrap">
+            <input type="checkbox" id="a-agreement">
+            <label for="a-agreement">
+              我已阅读并同意
+              <a href="javascript:void(0)" onclick="openAgreement()">《供应商入驻协议》</a>
+              和
+              <a href="javascript:void(0)" onclick="openAgreement()">《隐私政策》</a>，
+              并承诺所提交信息真实有效。
+            </label>
+          </div>
+
+          <div class="bottom-actions">
+            <button class="btn btn-secondary" id="btn-apply-exit" onclick="handleExit()" style="margin-right:auto">🚪 退出</button>
+            <button class="btn btn-primary" id="btn-apply-submit" onclick="handleApplySubmit()">📤 提交审核</button>
+          </div>
+
+          <div class="page-footer">© Universes Factory. 仅供演示用途</div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW ②: 审核中 -->
+      <!-- ============================================================ -->
+      <div class="page-view" id="view-reviewing">
+        <div class="content-inner">
+          <div class="status-page">
+            <span class="icon">⏳</span>
+            <h2>审核处理中</h2>
+            <p>您的入驻申请已提交，预计 3 个工作日内完成审核，请耐心等待。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW ③: 审核未通过 -->
+      <!-- ============================================================ -->
+      <div class="page-view" id="view-rejected">
+        <div class="content-inner">
+          <div class="status-page">
+            <span class="icon">❌</span>
+            <h2>审核未通过</h2>
+            <p>您的入驻申请未通过审核，请查看具体原因并进行修改后重新提交。</p>
+            <a class="action-link" href="javascript:void(0)" onclick="switchView('revise')">查看审核详情并修改 →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW ④: 审核未通过修改页面 -->
+      <!-- ============================================================ -->
+      <div class="page-view" id="view-revise">
+        <div class="content-inner" id="revise-inner">
+
+          <div style="margin-bottom:24px">
+            <h1 style="font-size:24px;font-weight:700;color:var(--gray-900)">修改入驻信息</h1>
+            <p style="font-size:13px;color:var(--gray-500);margin-top:2px">根据审核意见修改以下信息后重新提交</p>
+          </div>
+
+          <div class="revise-notice">
+            💡 此页面展示的信息为演示数据，用于展示审核未通过时的修改界面效果。
+            正式产品中，此处将如实展示入驻页面所提交的原始信息。
+          </div>
+
+          <!-- Module ① -->
+          <div class="module-card">
+            <div class="module-card-header"><h2>企业基本信息</h2></div>
+            <div class="module-card-body">
+              <div class="form-grid">
+                <div class="full" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                  <div class="form-group">
+                    <label class="form-label">公司名称 <span class="req">*</span></label>
+                    <input class="form-input" id="r-company" maxlength="100">
+                    <div class="error-msg" id="err-r-company">⚠ 请输入公司名称</div>
+                  </div>
+                  <div class="form-group revise-field-error" id="r-credit-group">
+                    <label class="form-label">统一社会信用代码 <span class="req">*</span></label>
+                    <input class="form-input" id="r-credit" maxlength="18" style="text-transform:uppercase">
+                    <div class="field-hint error-hint">18位数字和大写字母，与营业执照一致</div>
+                    <div class="error-msg show" id="err-r-credit">⚠ 请输入18位有效的统一社会信用代码</div>
+                    <div class="revise-error-reason">
+                      <div class="reason-title">❌ 审核不通过原因</div>
+                      <div class="reason-detail">信用代码格式有误，第12位校验不通过</div>
+                      <div class="reason-suggest">💡 修改建议：请核实营业执照上的18位代码后重新输入</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">公司简称</label>
+                  <input class="form-input" id="r-shortname" maxlength="30">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">所在地区 <span class="req">*</span></label>
+                  <div style="display:flex;gap:8px">
+                    <select class="form-input" id="r-province" style="flex:1">
+                      <option value="">省/直辖市</option>
+                      <option>广东省</option><option>浙江省</option><option>江苏省</option><option>上海市</option><option>北京市</option><option>山东省</option>
+                    </select>
+                    <select class="form-input" id="r-city" style="flex:1">
+                      <option value="">市</option>
+                      <option>深圳市</option><option>东莞市</option><option>广州市</option><option>佛山市</option><option>中山市</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">详细地址</label>
+                  <input class="form-input" id="r-address" maxlength="200">
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">公司简介</label>
+                  <textarea class="form-input" id="r-desc" rows="3" maxlength="500"></textarea>
+                  <div class="char-count"><span class="current" id="r-desc-count">0</span>/500</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">成立时间</label>
+                  <input class="form-input" id="r-date" type="text" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'" max="2026-06-19">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">员工人数</label>
+                  <select class="form-input" id="r-employees"><option value="">请选择</option><option>1-10人</option><option>11-50人</option><option>51-200人</option><option>201-500人</option><option>500人以上</option></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">公司网址</label>
+                  <input class="form-input" id="r-website" type="url">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ② -->
+          <div class="module-card">
+            <div class="module-card-header"><h2>联系信息</h2></div>
+            <div class="module-card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">联系人 <span class="req">*</span></label>
+                  <input class="form-input" id="r-contact" maxlength="20">
+                </div>
+                <div class="form-group revise-field-error" id="r-phone-group">
+                  <label class="form-label">联系电话 <span class="req">*</span></label>
+                  <input class="form-input" id="r-phone" type="tel" maxlength="15">
+                  <div class="field-hint error-hint">只允许输入数字和短横线（-），如 13800138000 或 0755-88888888</div>
+                  <div class="error-msg show" id="err-r-phone">⚠ 请输入11位手机号或带区号的座机号</div>
+                  <div class="revise-error-reason">
+                    <div class="reason-title">❌ 审核不通过原因</div>
+                    <div class="reason-detail">拨打提示空号</div>
+                    <div class="reason-suggest">💡 修改建议：请确认手机号或座机号填写正确</div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">联系邮箱 <span class="req">*</span></label>
+                  <input class="form-input" id="r-email" type="email">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">职位</label>
+                  <input class="form-input" id="r-position" maxlength="30">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ③ -->
+          <div class="module-card">
+            <div class="module-card-header"><h2>经营能力</h2></div>
+            <div class="module-card-body" style="display:flex;flex-direction:column;gap:20px">
+              <div>
+                <label class="form-label" style="margin-bottom:8px">产品类别 <span class="req">*</span></label>
+                <div class="tag-group" id="r-categories">
+                  <label class="tag"><input type="checkbox">CNC 加工</label>
+                  <label class="tag"><input type="checkbox">注塑成型</label>
+                  <label class="tag"><input type="checkbox">压铸</label>
+                  <label class="tag"><input type="checkbox">钣金加工</label>
+                  <label class="tag"><input type="checkbox">3D 打印</label>
+                  <label class="tag"><input type="checkbox">机械制造</label>
+                  <label class="tag"><input type="checkbox">电子元器件</label>
+                  <label class="tag"><input type="checkbox">包装物流</label>
+                  <label class="tag"><input type="checkbox">模具制造</label>
+                  <label class="tag"><input type="checkbox">表面处理</label>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:8px">服务能力</label>
+                <div class="tag-group" id="r-services">
+                  <label class="tag"><input type="checkbox">CAD/STEP 报价</label>
+                  <label class="tag"><input type="checkbox">跨境出口</label>
+                  <label class="tag"><input type="checkbox">OEM/ODM 支持</label>
+                  <label class="tag"><input type="checkbox">设计服务</label>
+                  <label class="tag"><input type="checkbox">免费样品</label>
+                  <label class="tag"><input type="checkbox">小批量定制</label>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:8px">最小起订量</label>
+                <div class="tag-group" id="r-moq">
+                  <label class="tag"><input type="radio" name="r-moq">不限</label>
+                  <label class="tag"><input type="radio" name="r-moq">1 件</label>
+                  <label class="tag"><input type="radio" name="r-moq" checked>&lt; 100 件</label>
+                  <label class="tag"><input type="radio" name="r-moq">&lt; 500 件</label>
+                  <label class="tag"><input type="radio" name="r-moq">&lt; 1000 件</label>
+                  <label class="tag"><input type="radio" name="r-moq">1000+ 件</label>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:8px">交货周期</label>
+                <div class="tag-group" id="r-leadtime">
+                  <label class="tag"><input type="radio" name="r-leadtime">3 天</label>
+                  <label class="tag"><input type="radio" name="r-leadtime">7 天</label>
+                  <label class="tag"><input type="radio" name="r-leadtime">15 天</label>
+                  <label class="tag"><input type="radio" name="r-leadtime">30 天</label>
+                  <label class="tag"><input type="radio" name="r-leadtime">45 天以上</label>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:4px">主要产品 / 服务描述</label>
+                <textarea class="form-input" id="r-products" rows="3" maxlength="500" style="width:100%"></textarea>
+                <div class="char-count"><span class="current" id="r-prod-count">0</span>/500</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ④: 资质上传 -->
+          <div class="module-card">
+            <div class="module-card-header">
+              <h2>资质上传</h2>
+              <span style="font-size:11px;color:var(--gray-400);margin-left:auto">支持 PDF / JPG / PNG，单文件 ≤ 5MB</span>
+            </div>
+            <div class="module-card-body" style="display:flex;flex-direction:column;gap:20px">
+              <div class="upload-block" data-upload="r-bizLicense" data-max="1" data-required="true">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">营业执照 <span class="req">*</span></span>
+                  <div class="tooltip-wrap"><span class="tooltip-icon">?</span><div class="tooltip-bubble">请上传清晰的企业营业执照扫描件或照片</div></div>
+                </div>
+                <div class="file-grid" id="files-r-bizLicense"></div>
+                <div class="upload-zone" id="zone-r-bizLicense" onclick="triggerUpload('r-bizLicense')">
+                  <span class="icon">☁️</span>
+                  <div class="title">点击上传或拖拽文件</div>
+                  <div class="hint">PDF、JPG、PNG（建议 1200×800 以上）</div>
+                </div>
+                <div class="error-msg show" id="err-r-bizLicense">⚠ 营业执照不清晰，请重新上传</div>
+                <div class="revise-error-reason">
+                  <div class="reason-title">❌ 审核不通过原因</div>
+                  <div class="reason-detail">营业执照图片模糊无法辨识关键信息</div>
+                  <div class="reason-suggest">💡 修改建议：请重新上传清晰的原件扫描件或照片（建议 1200×800px 以上）</div>
+                </div>
+                <input type="file" id="input-r-bizLicense" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('r-bizLicense', this)">
+              </div>
+              <div class="upload-block" data-upload="r-industryLic" data-max="5" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">行业许可证</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多5张）</span>
+                </div>
+                <div class="file-grid" id="files-r-industryLic"></div>
+                <div class="upload-zone" id="zone-r-industryLic" onclick="triggerUpload('r-industryLic')">
+                  <span class="icon">☁️</span>
+                  <div class="title">点击上传或拖拽文件</div>
+                  <div class="hint">如医疗器械生产许可证、食品生产许可证等</div>
+                </div>
+                <input type="file" id="input-r-industryLic" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('r-industryLic', this)">
+              </div>
+              <div class="upload-block" data-upload="r-cert" data-max="10" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">认证证书</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多10张）</span>
+                </div>
+                <div class="file-grid" id="files-r-cert"></div>
+                <div class="upload-zone" id="zone-r-cert" onclick="triggerUpload('r-cert')">
+                  <span class="icon">☁️</span>
+                  <div class="title">点击上传或拖拽文件</div>
+                  <div class="hint">如 ISO 9001、IATF 16949 等体系认证</div>
+                </div>
+                <input type="file" id="input-r-cert" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('r-cert', this)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Module ⑤ -->
+          <div class="module-card">
+            <div class="module-card-header">
+              <h2>企业照片</h2>
+              <span style="font-size:11px;color:var(--gray-400);margin-left:auto">支持 JPG / PNG，单张 ≤ 5MB</span>
+            </div>
+            <div class="module-card-body" style="display:flex;flex-direction:column;gap:20px">
+              <div class="upload-block" data-upload="r-storefront" data-max="1" data-required="true">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">公司门头照 <span class="req">*</span></span>
+                  <span style="font-size:11px;color:var(--gray-400)">（建议 1200×800px，横版）</span>
+                </div>
+                <div class="file-grid" id="files-r-storefront"></div>
+                <div class="upload-zone" id="zone-r-storefront" onclick="triggerUpload('r-storefront')">
+                  <span class="icon">🖼️</span>
+                  <div class="title">点击上传门头照片</div>
+                  <div class="hint">仅支持 JPG、PNG 格式</div>
+                </div>
+                <input type="file" id="input-r-storefront" accept=".jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('r-storefront', this)">
+              </div>
+              <div class="upload-block" data-upload="r-workshop" data-max="8" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">办公 / 生产环境</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多8张）</span>
+                </div>
+                <div class="file-grid" id="files-r-workshop"></div>
+                <div class="upload-zone" id="zone-r-workshop" onclick="triggerUpload('r-workshop')">
+                  <span class="icon">🏭</span>
+                  <div class="title">点击上传</div>
+                  <div class="hint">展示工厂车间、办公环境等</div>
+                </div>
+                <input type="file" id="input-r-workshop" accept=".jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('r-workshop', this)">
+              </div>
+              <div class="upload-block" data-upload="r-product" data-max="8" data-required="false">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="form-label" style="margin:0">产品照片</span>
+                  <span style="font-size:11px;color:var(--gray-400)">（可选，最多8张）</span>
+                </div>
+                <div class="file-grid" id="files-r-product"></div>
+                <div class="upload-zone" id="zone-r-product" onclick="triggerUpload('r-product')">
+                  <span class="icon">📦</span>
+                  <div class="title">点击上传</div>
+                  <div class="hint">展示主要产品实物照片</div>
+                </div>
+                <input type="file" id="input-r-product" accept=".jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect('r-product', this)">
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-actions">
+            <button class="btn btn-secondary" id="btn-revise-exit" onclick="handleExit()" style="margin-right:auto">🚪 退出</button>
+            <button class="btn btn-primary" id="btn-revise-submit" onclick="handleReviseSubmit()">📤 重新提交审核</button>
+          </div>
+
+          <div class="page-footer">© Universes Factory. 仅供演示用途</div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW ⑤: 审核通过 -->
+      <!-- ============================================================ -->
+      <div class="page-view" id="view-approved">
+        <div class="content-inner">
+          <div class="status-page">
+            <span class="icon">✅</span>
+            <h2>审核已通过</h2>
+            <p>入驻成功！您的企业信息已在供应商名录中展示，采购方可搜索到您。</p>
+            <a class="action-link" href="javascript:void(0)" onclick="switchView('list')">查看供应商列表 →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW ⑥: 供应商列表 -->
+      <!-- ============================================================ -->
+      <div class="page-view" id="view-list">
+        <div class="content-inner">
+          <div class="status-page">
+            <span class="icon">📋</span>
+            <h2>供应商列表</h2>
+            <p>这里会列出审核通过的供应商列表。</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== JavaScript ===== -->
+<script>
+// ===== State =====
+let currentView = 'apply';
+let isSubmitting = false;
+let formDirty = false; // tracks if form has been modified
+let pendingView = null; // target view when leave confirm shown
+let reviseOriginalData = null; // stored original data for revise form
+
+// Upload stores (separate for apply and revise)
+const uploadStore = {};
+const uploadCounter = {};
+
+// ===== Toast =====
+function showToast(msg, type='info', duration=2500) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  container.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 300);
+  }, duration);
+}
+
+// ===== View Navigation =====
+function switchView(view) {
+  // Check if we need leave confirmation
+  if (formDirty && (currentView === 'apply' || currentView === 'revise')) {
+    pendingView = view;
+    // Always reset leave button to standard navigation handler
+    document.getElementById('leave-confirm-btn').onclick = doLeave;
+    document.getElementById('leave-overlay').classList.add('show');
+    return;
+  }
+
+  doSwitchView(view);
+}
+
+function doSwitchView(view) {
+  // Update sidebar
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.view === view);
+  });
+
+  // Update content
+  document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + view);
+  if (target) target.classList.add('active');
+
+  currentView = view;
+  document.getElementById('content-area').scrollTop = 0;
+}
+
+function doLeave() {
+  closeLeaveConfirm();
+  // Reset form data without submitting
+  if (currentView === 'revise') {
+    clearReviseData();
+  }
+  if (currentView === 'apply') {
+    clearApplyForm();
+    formDirty = false;
+  }
+  if (pendingView) {
+    doSwitchView(pendingView);
+    pendingView = null;
+  }
+}
+
+function closeLeaveConfirm() {
+  document.getElementById('leave-overlay').classList.remove('show');
+  pendingView = null;
+}
+
+// ===== beforeunload protection =====
+window.addEventListener('beforeunload', function(e) {
+  if (formDirty && (currentView === 'apply' || currentView === 'revise')) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// ===== Form Dirty Tracking =====
+function markDirty() {
+  if (!formDirty) formDirty = true;
+}
+
+// Track input changes on apply and revise forms
+document.addEventListener('input', function(e) {
+  const target = e.target;
+  // Apply form
+  if (target.id.startsWith('a-') || target.closest('#view-apply')) {
+    markDirty();
+  }
+  // Revise form
+  if (target.id.startsWith('r-') || target.closest('#view-revise')) {
+    markDirty();
+  }
+});
+
+// Track tag clicks for dirty
+document.addEventListener('click', function(e) {
+  const tag = e.target.closest('.tag');
+  if (!tag || tag.classList.contains('disabled')) return;
+
+  if (tag.closest('#view-apply') || tag.closest('#view-revise')) {
+    // Will change dirty state after tag toggle
+    setTimeout(() => markDirty(), 0);
+  }
+});
+
+// Track file uploads for dirty
+// ===== Tag toggle logic (handles both checkbox and radio) =====
+document.addEventListener('click', function(e) {
+  const tag = e.target.closest('.tag');
+  if (!tag || tag.classList.contains('disabled')) return;
+
+  const cb = tag.querySelector('input[type=checkbox], input[type=radio]');
+  if (!cb) return;
+
+  if (cb.type === 'radio') {
+    // Radio: select this one, deselect others
+    const name = cb.name;
+    document.querySelectorAll('input[name="' + name + '"]').forEach(r => r.checked = false);
+    cb.checked = true;
+    tag.closest('.tag-group').querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+    tag.classList.add('selected');
+  } else {
+    // Checkbox: toggle
+    cb.checked = !cb.checked;
+    tag.classList.toggle('selected', cb.checked);
+  }
+});
+
+// ===== Char Counts =====
+document.addEventListener('input', function(e) {
+  const id = e.target.id;
+  if (id === 'a-desc') document.getElementById('a-desc-count').textContent = e.target.value.length;
+  if (id === 'a-products') document.getElementById('a-prod-count').textContent = e.target.value.length;
+  if (id === 'r-desc') document.getElementById('r-desc-count').textContent = e.target.value.length;
+  if (id === 'r-products') document.getElementById('r-prod-count').textContent = e.target.value.length;
+});
+
+// ===== Real-time Field Validation =====
+// Fields that get validated (any prefix a- or r-)
+const VALIDATION_RULES = {
+  company:  { test: v => v.trim().length >= 2,          errId: 'err-@-company',  hint: '请输入公司名称（至少2个字符）' },
+  credit:   { test: v => v.replace(/\s/g,'').length >= 18, errId: 'err-@-credit', hint: '请输入18位统一社会信用代码' },
+  contact:  { test: v => v.trim().length >= 2,          errId: 'err-@-contact',  hint: '请输入2-20字的真实姓名' },
+  phone:    { test: v => /^1\d{10}$|^\d{3,4}-\d{7,8}$/.test(v.trim()), errId: 'err-@-phone', hint: '格式：11位手机号 或 区号-座机号' },
+  email:    { test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), errId: 'err-@-email', hint: '请输入正确的邮箱地址' },
+  website:  { test: v => !v || /^https?:\/\//i.test(v.trim()), errId: 'err-@-website', hint: '必须以 http:// 或 https:// 开头（留空可不填）' },
+};
+
+// Track which fields have been touched (blurred at least once)
+const touchedFields = {};
+
+function getTargetRule(inputId) {
+  for (const [key, rule] of Object.entries(VALIDATION_RULES)) {
+    if (inputId === 'a-' + key || inputId === 'r-' + key) {
+      return { key, rule, prefix: inputId.charAt(0) };
+    }
+  }
+  return null;
+}
+
+function validateField(input) {
+  const id = input.id;
+  const tr = getTargetRule(id);
+  if (!tr) return;
+  const { rule, prefix } = tr;
+  const errEl = document.getElementById(rule.errId.replace('@', prefix));
+  const isValid = rule.test(input.value);
+
+  if (!isValid) {
+    input.classList.add('error');
+    if (errEl) errEl.classList.add('show');
+  } else {
+    input.classList.remove('error');
+    if (errEl) errEl.classList.remove('show');
+  }
+}
+
+// On blur: mark field as touched and validate
+document.addEventListener('focusout', function(e) {
+  const input = e.target;
+  if (!input.classList.contains('form-input')) return;
+  const id = input.id;
+  if (!(id.startsWith('a-') || id.startsWith('r-'))) return;
+  const tr = getTargetRule(id);
+  if (!tr) return;
+
+  // Trim text inputs
+  if (input.type === 'text' || input.type === 'url' || input.tagName === 'TEXTAREA') {
+    input.value = input.value.trim();
+  }
+  // Phone: strip non-digit/dash
+  if (tr.key === 'phone') {
+    input.value = input.value.replace(/[^\d-]/g, '');
+  }
+  // Credit: uppercase
+  if (tr.key === 'credit') {
+    input.value = input.value.toUpperCase();
+  }
+
+  touchedFields[id] = true;
+  validateField(input);
+});
+
+// On input: if already touched, re-validate in real time
+document.addEventListener('input', function(e) {
+  const input = e.target;
+  if (!input.classList.contains('form-input')) return;
+  const id = input.id;
+  if (!touchedFields[id]) return; // only validate touched fields
+
+  // Phone: filter non-digit/dash in real time
+  const tr = getTargetRule(id);
+  if (tr && tr.key === 'phone') {
+    const cursor = input.selectionStart;
+    const oldLen = input.value.length;
+    input.value = input.value.replace(/[^\d-]/g, '');
+    if (input.value.length !== oldLen) {
+      input.setSelectionRange(cursor - (oldLen - input.value.length), cursor - (oldLen - input.value.length));
+    }
+  }
+  // Credit: auto-uppercase
+  if (tr && tr.key === 'credit') {
+    const cursor = input.selectionStart;
+    input.value = input.value.toUpperCase();
+    input.setSelectionRange(cursor, cursor);
+  }
+
+  validateField(input);
+});
+
+// ===== Tooltip fixed positioning =====
+document.querySelectorAll('.tooltip-wrap').forEach(wrap => {
+  const bubble = wrap.querySelector('.tooltip-bubble');
+  if (!bubble) return;
+
+  wrap.addEventListener('mouseenter', function() {
+    // Measure (works even with opacity:0 for width, height is approximate)
+    const bW = bubble.offsetWidth || 260;
+    const bH = bubble.offsetHeight || 60;
+
+    const iconRect = wrap.getBoundingClientRect();
+    const iconCenterX = iconRect.left + iconRect.width / 2;
+    const iconTop = iconRect.top;
+    const iconBottom = iconRect.bottom;
+
+    const gap = 8;
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const pad = 12;
+
+    // Horizontal: center on icon, clamp to viewport edges
+    const minX = pad + bW / 2;
+    const maxX = viewportW - pad - bW / 2;
+    const left = minX > maxX ? viewportW / 2 : Math.max(minX, Math.min(maxX, iconCenterX));
+    bubble.style.left = left + 'px';
+
+    // Vertical: prefer above icon, fallback below
+    const spaceAbove = iconTop - gap;
+    const spaceBelow = viewportH - iconBottom - gap;
+
+    if (spaceAbove >= bH + 4) {
+      bubble.style.top = (iconTop - gap - bH) + 'px';
+    } else if (spaceBelow >= bH + 4) {
+      bubble.style.top = (iconBottom + gap) + 'px';
+    } else {
+      bubble.style.top = (spaceAbove > spaceBelow
+        ? Math.max(pad, iconTop - gap - bH)
+        : Math.min(viewportH - pad - bH, iconBottom + gap)) + 'px';
+    }
+    bubble.style.opacity = '1';
+  });
+
+  wrap.addEventListener('mouseleave', function() {
+    bubble.style.opacity = '0';
+  });
+});
+
+// ===== Upload Logic (shared between apply and revise) =====
+function triggerUpload(key) {
+  const block = document.querySelector(`.upload-block[data-upload="${key}"]`);
+  const max = parseInt(block?.dataset?.max || '1');
+  const current = document.querySelectorAll(`#files-${key} .file-card`).length;
+  if (current >= max) {
+    showToast('已达到上传数量上限（' + max + '张）', 'error');
+    return;
+  }
+  document.getElementById('input-' + key).click();
+}
+
+function handleFileSelect(key, input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  input.value = '';
+
+  const block = document.querySelector(`.upload-block[data-upload="${key}"]`);
+  const max = parseInt(block?.dataset?.max || '1');
+  const current = document.querySelectorAll(`#files-${key} .file-card`).length;
+  if (current >= max) {
+    showToast('已达到上传数量上限（' + max + '张）', 'error');
+    return;
+  }
+
+  // Format
+  const ext = file.name.split('.').pop().toLowerCase();
+  const isPhoto = key.includes('storefront') || key.includes('workshop') || key.includes('product');
+  const allowed = isPhoto ? ['jpg','jpeg','png'] : ['pdf','jpg','jpeg','png'];
+  if (!allowed.includes(ext)) {
+    showToast('不支持的文件格式，请上传 ' + allowed.join('/'), 'error');
+    return;
+  }
+
+  // Size
+  const maxSize = 5;
+  if (file.size > maxSize * 1024 * 1024) {
+    showToast('文件超过 ' + maxSize + 'MB 限制，请压缩后重新上传', 'error');
+    return;
+  }
+  if (file.size === 0) {
+    showToast('文件内容为空，请重新选择', 'error');
+    return;
+  }
+
+  // Duplicate
+  const existingFiles = uploadStore[key] || [];
+  const dup = existingFiles.some(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
+  if (dup) {
+    showToast('该文件已上传，请勿重复上传', 'error');
+    return;
+  }
+
+  if (!uploadStore[key]) uploadStore[key] = [];
+  uploadStore[key].push(file);
+  renderFileCard(key, file);
+  showToast(file.name + ' 上传成功', 'success');
+  markDirty();
+}
+
+function renderFileCard(key, file) {
+  const container = document.getElementById('files-' + key);
+  const isImage = file.type.startsWith('image/');
+  const card = document.createElement('div');
+  card.className = 'file-card';
+  const files = uploadStore[key];
+  const index = files ? files.indexOf(file) : -1;
+
+  const thumbHtml = isImage
+    ? '<img class="thumb" src="' + URL.createObjectURL(file) + '" alt="" onclick="openLightbox(\'' + key + '\',' + index + ')">'
+    : '<div class="thumb" onclick="showToast(\'PDF 文件将在新标签页中打开\',\'info\')">📄</div>';
+
+  card.innerHTML = thumbHtml +
+    '<div class="info"><div class="name">' + truncateName(file.name) + '</div>' +
+    '<div class="meta">' + formatSize(file.size) + '</div></div>' +
+    '<div class="actions">' +
+    '<button class="btn-icon" onclick="openLightbox(\'' + key + '\',' + index + ',true)" title="预览">👁️</button>' +
+    '<button class="btn-icon danger" onclick="removeFile(\'' + key + '\',' + index + ')" title="删除">🗑️</button>' +
+    '</div>';
+
+  container.appendChild(card);
+
+  const block = document.querySelector(`.upload-block[data-upload="${key}"]`);
+  const max = parseInt(block?.dataset?.max || '1');
+  const zone = document.getElementById('zone-' + key);
+  if (zone && document.querySelectorAll(`#files-${key} .file-card`).length >= max) {
+    zone.classList.add('disabled');
+  }
+}
+
+function removeFile(key, index) {
+  const files = uploadStore[key];
+  if (!files || !files[index]) return;
+  files.splice(index, 1);
+
+  const container = document.getElementById('files-' + key);
+  container.innerHTML = '';
+  files.forEach(f => renderFileCard(key, f));
+
+  const zone = document.getElementById('zone-' + key);
+  if (zone) zone.classList.remove('disabled');
+
+  markDirty();
+}
+
+function truncateName(name) {
+  if (name.length <= 30) return name;
+  const ext = name.split('.').pop();
+  const base = name.slice(0, -ext.length - 1);
+  return base.slice(0, 20) + '...' + base.slice(-8) + '.' + ext;
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// ===== Lightbox =====
+function openLightbox(key, index) {
+  const files = uploadStore[key];
+  if (!files || !files[index]) return;
+  const file = files[index];
+  if (!file.type.startsWith('image/')) {
+    showToast('该文件类型不支持预览', 'info');
+    return;
+  }
+  document.getElementById('lightbox-img').src = URL.createObjectURL(file);
+  document.getElementById('lightbox-name').textContent = file.name;
+  document.getElementById('lightbox-size').textContent = formatSize(file.size);
+  document.getElementById('lightbox').classList.add('show');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// ===== Agreement =====
+function openAgreement() { document.getElementById('agreement-overlay').classList.add('show'); }
+function closeAgreement() { document.getElementById('agreement-overlay').classList.remove('show'); }
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('show'); }
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { closeLightbox(); closeConfirm(); closeAgreement(); closeLeaveConfirm(); }
+});
+
+// ===== Exit Handler (shared by apply and revise) =====
+function handleExit() {
+  if (!formDirty) {
+    // Nothing to lose, just reset and notify
+    if (currentView === 'apply') clearApplyForm();
+    if (currentView === 'revise') clearReviseData();
+    showToast('已退出，信息未保存', 'info');
+    formDirty = false;
+    return;
+  }
+  // Form is dirty — show confirmation
+  document.getElementById('leave-overlay').classList.add('show');
+  // Override the leave target so doLeave resets correctly
+  pendingView = null;
+  // Set leave-confirm-btn callback for this specific exit action
+  document.getElementById('leave-confirm-btn').onclick = function() {
+    closeLeaveConfirm();
+    if (currentView === 'apply') {
+      clearApplyForm();
+      showToast('已退出，信息未保存', 'info');
+    }
+    if (currentView === 'revise') {
+      clearReviseData();
+      showToast('已退出，信息已恢复为修改前的原始数据', 'info');
+    }
+    formDirty = false;
+    document.getElementById('content-area').scrollTop = 0;
+    // Restore default navigation handler
+    document.getElementById('leave-confirm-btn').onclick = doLeave;
+  };
+}
+
+// ===== Apply: Submit =====
+function handleApplySubmit() {
+  if (isSubmitting) return;
+  isSubmitting = true;
+
+  const btn = document.getElementById('btn-apply-submit');
+  btn.classList.add('btn-loading');
+  btn.disabled = true;
+
+  // Clear previous errors
+  document.querySelectorAll('#view-apply .error-msg').forEach(el => el.classList.remove('show'));
+  document.querySelectorAll('#view-apply .form-input.error').forEach(el => el.classList.remove('error'));
+
+  let hasError = false;
+
+  // Company
+  if (!document.getElementById('a-company').value.trim()) {
+    showFieldError('a-company', 'err-a-company');
+    hasError = true;
+  }
+  // Credit code
+  const credit = document.getElementById('a-credit').value.trim().toUpperCase();
+  if (!credit || credit.length < 18) {
+    showFieldError('a-credit', 'err-a-credit');
+    hasError = true;
+  }
+  // Region
+  if (!document.getElementById('a-province').value || !document.getElementById('a-city').value) {
+    document.getElementById('err-a-region').classList.add('show');
+    hasError = true;
+  }
+  // Contact
+  if (!document.getElementById('a-contact').value.trim()) {
+    showFieldError('a-contact', 'err-a-contact');
+    hasError = true;
+  }
+  // Phone
+  const phone = document.getElementById('a-phone').value.trim();
+  if (!phone || !/^1\d{10}$|^\d{3,4}-\d{7,8}$/.test(phone)) {
+    showFieldError('a-phone', 'err-a-phone');
+    hasError = true;
+  }
+  // Email
+  const email = document.getElementById('a-email').value.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showFieldError('a-email', 'err-a-email');
+    hasError = true;
+  }
+  // Categories
+  if (document.querySelectorAll('#a-categories .tag.selected').length === 0) {
+    document.getElementById('err-a-categories').classList.add('show');
+    hasError = true;
+  }
+  // Biz License
+  if (document.querySelectorAll('#files-a-bizLicense .file-card').length === 0) {
+    document.getElementById('err-a-bizLicense').classList.add('show');
+    hasError = true;
+  }
+  // Storefront
+  if (document.querySelectorAll('#files-a-storefront .file-card').length === 0) {
+    document.getElementById('err-a-storefront').classList.add('show');
+    hasError = true;
+  }
+  // Agreement
+  if (!document.getElementById('a-agreement').checked) {
+    document.getElementById('a-agreement-wrap').classList.add('error');
+    setTimeout(() => document.getElementById('a-agreement-wrap').classList.remove('error'), 2000);
+    hasError = true;
+  }
+
+  btn.classList.remove('btn-loading');
+  btn.disabled = false;
+
+  if (hasError) {
+    isSubmitting = false;
+    showToast('请填写所有必填项并同意入驻协议', 'error');
+    const firstErr = document.querySelector('#view-apply .error-msg.show, #view-apply .form-input.error');
+    if (firstErr) {
+      const card = firstErr.closest('.module-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return;
+  }
+
+  // Show confirm
+  document.getElementById('confirm-title').textContent = '确认提交入驻申请';
+  document.getElementById('confirm-text').textContent = '确认提交入驻申请';
+  document.getElementById('confirm-sub').innerHTML = '提交后将进入审核流程，预计3个工作日内完成。<br>审核期间无法修改信息。';
+  document.getElementById('confirm-submit-btn').onclick = function() {
+    closeConfirm();
+    showToast('提交成功！已进入审核流程', 'success');
+    formDirty = false;
+    isSubmitting = false;
+    doSwitchView('reviewing');
+  };
+  document.getElementById('confirm-overlay').classList.add('show');
+  isSubmitting = false;
+}
+
+// ===== Revise: Submit =====
+function handleReviseSubmit() {
+  if (isSubmitting) return;
+  isSubmitting = true;
+
+  const btn = document.getElementById('btn-revise-submit');
+  btn.classList.add('btn-loading');
+  btn.disabled = true;
+
+  // Minimal validation
+  let hasError = false;
+  if (!document.getElementById('r-company').value.trim()) {
+    document.getElementById('err-r-company').classList.add('show');
+    hasError = true;
+  }
+  const credit = document.getElementById('r-credit').value.trim().toUpperCase();
+  if (!credit || credit.length < 18) {
+    document.getElementById('err-r-credit').classList.add('show');
+    hasError = true;
+  }
+
+  btn.classList.remove('btn-loading');
+  btn.disabled = false;
+
+  if (hasError) {
+    isSubmitting = false;
+    showToast('请填写所有必填项', 'error');
+    return;
+  }
+
+  // Show confirm
+  document.getElementById('confirm-title').textContent = '确认重新提交';
+  document.getElementById('confirm-text').textContent = '确认重新提交修改后的入驻信息';
+  document.getElementById('confirm-sub').innerHTML = '提交后将重新进入审核流程，预计3个工作日内完成。';
+  document.getElementById('confirm-submit-btn').onclick = function() {
+    closeConfirm();
+    showToast('已重新提交，进入审核流程', 'success');
+    formDirty = false;
+    clearReviseData();
+    isSubmitting = false;
+    doSwitchView('reviewing');
+  };
+  document.getElementById('confirm-overlay').classList.add('show');
+  isSubmitting = false;
+}
+
+function showFieldError(inputId, errId) {
+  const input = document.getElementById(inputId);
+  if (input) input.classList.add('error');
+  document.getElementById(errId)?.classList.add('show');
+}
+
+// ===== Apply: Clear form =====
+function clearApplyForm() {
+  // Clear all input fields in apply form
+  const applyFields = ['company','credit','shortname','address','desc','date','website','contact','phone','email','position','products'];
+  applyFields.forEach(f => {
+    const el = document.getElementById('a-' + f);
+    if (el) el.value = '';
+  });
+  document.getElementById('a-province').value = '';
+  document.getElementById('a-city').value = '';
+  document.getElementById('a-employees').value = '';
+  document.getElementById('a-desc-count').textContent = '0';
+  document.getElementById('a-prod-count').textContent = '0';
+
+  // Reset tags
+  document.querySelectorAll('#view-apply .tag').forEach(t => {
+    t.classList.remove('selected');
+    if (t.querySelector('input')) t.querySelector('input').checked = false;
+  });
+  // Re-set MOQ and leadtime defaults
+  document.querySelectorAll('#a-moq .tag').forEach(t => {
+    if (t.textContent.trim() === '< 100 件') {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+
+  // Clear all files in apply upload blocks
+  ['a-bizLicense','a-industryLic','a-cert','a-storefront','a-workshop','a-product'].forEach(key => {
+    const container = document.getElementById('files-' + key);
+    if (container) container.innerHTML = '';
+    if (uploadStore[key]) delete uploadStore[key];
+    const zone = document.getElementById('zone-' + key);
+    if (zone) zone.classList.remove('disabled');
+  });
+
+  document.getElementById('a-agreement').checked = false;
+  document.querySelectorAll('#view-apply .error-msg').forEach(el => el.classList.remove('show'));
+  document.querySelectorAll('#view-apply .form-input.error').forEach(el => el.classList.remove('error'));
+  // Reset validation touched state for apply fields
+  Object.keys(touchedFields).forEach(k => { if (k.startsWith('a-')) delete touchedFields[k]; });
+  applyDemoFilled = false;
+}
+
+// ===== Revise: Clear and Original Data =====
+function clearReviseData() {
+  // Remove all files in revise upload blocks
+  ['r-bizLicense','r-industryLic','r-cert','r-storefront','r-workshop','r-product'].forEach(key => {
+    const container = document.getElementById('files-' + key);
+    if (container) container.innerHTML = '';
+    if (uploadStore[key]) delete uploadStore[key];
+    const zone = document.getElementById('zone-' + key);
+    if (zone) zone.classList.remove('disabled');
+  });
+  // Reset form fields (will be re-populated on next entry)
+  // Reset validation touched state for revise fields
+  Object.keys(touchedFields).forEach(k => { if (k.startsWith('r-')) delete touchedFields[k]; });
+  // Remove error states in revise view
+  document.querySelectorAll('#view-revise .error-msg').forEach(el => el.classList.remove('show'));
+  document.querySelectorAll('#view-revise .form-input.error').forEach(el => el.classList.remove('error'));
+  reviseOriginalData = null;
+}
+
+function populateReviseForm() {
+  // Store original data
+  if (!reviseOriginalData) {
+    reviseOriginalData = {
+      company: '深圳精工制造有限公司',
+      credit: '91440300MA5DT0XXXX',
+      shortname: '精工制造',
+      province: '广东省',
+      city: '深圳市',
+      address: '深圳市宝安区福永街道XX工业园A栋3层',
+      desc: '深圳精工制造有限公司成立于2015年，专注于CNC精密加工、压铸及钣金加工，拥有ISO 9001:2015质量管理体系认证。主要服务于汽车零部件、医疗器械、智能硬件等行业客户，年产值超5000万元。',
+      date: '2015-06-15',
+      employees: '51-200人',
+      website: 'https://www.jg-mfg.com',
+      contact: '张三',
+      phone: '13800138000',
+      email: 'zhangsan@jg-mfg.com',
+      position: '销售总监',
+      products: '铝合金精密零件、不锈钢结构件、汽车零部件、医疗设备外壳'
+    };
+  }
+
+  const d = reviseOriginalData;
+  document.getElementById('r-company').value = d.company;
+  document.getElementById('r-credit').value = d.credit;
+  document.getElementById('r-shortname').value = d.shortname;
+  document.getElementById('r-province').value = d.province;
+  document.getElementById('r-city').value = d.city;
+  document.getElementById('r-address').value = d.address;
+  document.getElementById('r-desc').value = d.desc;
+  document.getElementById('r-desc-count').textContent = d.desc.length;
+  document.getElementById('r-date').value = d.date;
+  document.getElementById('r-employees').value = d.employees;
+  document.getElementById('r-website').value = d.website;
+  document.getElementById('r-contact').value = d.contact;
+  document.getElementById('r-phone').value = d.phone;
+  document.getElementById('r-email').value = d.email;
+  document.getElementById('r-position').value = d.position;
+  document.getElementById('r-products').value = d.products;
+  document.getElementById('r-prod-count').textContent = d.products.length;
+
+  // Tags: categories
+  const cats = ['CNC 加工','压铸','钣金加工'];
+  document.querySelectorAll('#r-categories .tag').forEach(t => {
+    if (cats.includes(t.textContent.trim())) {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+  // Tags: services
+  const svcs = ['CAD/STEP 报价','OEM/ODM 支持','小批量定制'];
+  document.querySelectorAll('#r-services .tag').forEach(t => {
+    if (svcs.includes(t.textContent.trim())) {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+  // Tags: moq
+  document.querySelectorAll('#r-moq .tag').forEach(t => {
+    if (t.textContent.trim() === '< 100 件') {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+  // Tags: leadtime - single select radio, pick one
+  document.querySelectorAll('#r-leadtime .tag').forEach(t => {
+    if (t.textContent.trim() === '7 天') {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+
+  // Files: Biz License (with error indicator)
+  const bizFile = new File([''], '营业执照扫描件.pdf', { type: 'application/pdf', lastModified: Date.now() });
+  Object.defineProperty(bizFile, 'size', { value: 1245120 });
+  uploadStore['r-bizLicense'] = [bizFile];
+  renderFileCard('r-bizLicense', bizFile);
+
+  // Files: Storefront
+  const sfFile = new File([''], '门头照.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+  Object.defineProperty(sfFile, 'size', { value: 2100000 });
+  uploadStore['r-storefront'] = [sfFile];
+  renderFileCard('r-storefront', sfFile);
+
+  // Clear validation state for revise fields
+  Object.keys(touchedFields).forEach(k => { if (k.startsWith('r-')) delete touchedFields[k]; });
+  document.querySelectorAll('#view-revise .form-input.error').forEach(el => el.classList.remove('error'));
+  formDirty = false;
+}
+
+// ===== Apply: Fill Demo Data =====
+let applyDemoFilled = false;
+function fillApplyDemoData() {
+  if (applyDemoFilled) {
+    showToast('演示数据已填充', 'info');
+    return;
+  }
+
+  document.getElementById('a-company').value = '深圳精工制造有限公司';
+  document.getElementById('a-credit').value = '91440300MA5DT0XXXX';
+  document.getElementById('a-shortname').value = '精工制造';
+  document.getElementById('a-province').value = '广东省';
+  document.getElementById('a-city').value = '深圳市';
+  document.getElementById('a-address').value = '深圳市宝安区福永街道XX工业园A栋3层';
+  document.getElementById('a-desc').value = '深圳精工制造有限公司成立于2015年，专注于CNC精密加工、压铸及钣金加工，拥有ISO 9001:2015质量管理体系认证。主要服务于汽车零部件、医疗器械、智能硬件等行业客户，年产值超5000万元。';
+  document.getElementById('a-desc-count').textContent = document.getElementById('a-desc').value.length;
+  document.getElementById('a-date').value = '2015-06-15';
+  document.getElementById('a-employees').value = '51-200人';
+  document.getElementById('a-website').value = 'https://www.jg-mfg.com';
+  document.getElementById('a-contact').value = '张三';
+  document.getElementById('a-phone').value = '13800138000';
+  document.getElementById('a-email').value = 'zhangsan@jg-mfg.com';
+  document.getElementById('a-position').value = '销售总监';
+  document.getElementById('a-products').value = '铝合金精密零件、不锈钢结构件、汽车零部件、医疗设备外壳';
+  document.getElementById('a-prod-count').textContent = document.getElementById('a-products').value.length;
+
+  // Tags
+  document.querySelectorAll('#a-categories .tag').forEach(t => {
+    if (['CNC 加工','压铸','钣金加工'].includes(t.textContent.trim())) {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+  document.querySelectorAll('#a-services .tag').forEach(t => {
+    if (['CAD/STEP 报价','OEM/ODM 支持','小批量定制'].includes(t.textContent.trim())) {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+  document.querySelectorAll('#a-moq .tag').forEach(t => {
+    if (t.textContent.trim() === '< 100 件') {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+  document.querySelectorAll('#a-leadtime .tag').forEach(t => {
+    if (t.textContent.trim() === '3 天') {
+      t.classList.add('selected');
+      t.querySelector('input').checked = true;
+    }
+  });
+
+  document.getElementById('a-agreement').checked = true;
+
+  // Files
+  const bizFile = new File([''], '营业执照扫描件.pdf', { type: 'application/pdf', lastModified: Date.now() });
+  Object.defineProperty(bizFile, 'size', { value: 1245120 });
+  uploadStore['a-bizLicense'] = [bizFile];
+  renderFileCard('a-bizLicense', bizFile);
+
+  const indFile = new File([''], '医疗器械生产许可证.pdf', { type: 'application/pdf', lastModified: Date.now() });
+  Object.defineProperty(indFile, 'size', { value: 892000 });
+  uploadStore['a-industryLic'] = [indFile];
+  renderFileCard('a-industryLic', indFile);
+
+  ['ISO_9001_认证证书.pdf', 'IATF_16949_认证证书.pdf'].forEach((name, i) => {
+    const f = new File([''], name, { type: 'application/pdf', lastModified: Date.now() - i * 1000 });
+    Object.defineProperty(f, 'size', { value: 450000 + i * 100000 });
+    if (!uploadStore['a-cert']) uploadStore['a-cert'] = [];
+    uploadStore['a-cert'].push(f);
+    renderFileCard('a-cert', f);
+  });
+
+  const sfFile = new File([''], '门头照.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+  Object.defineProperty(sfFile, 'size', { value: 2100000 });
+  uploadStore['a-storefront'] = [sfFile];
+  renderFileCard('a-storefront', sfFile);
+
+  ['车间全景.jpg', '精密设备区.jpg'].forEach((name, i) => {
+    const f = new File([''], name, { type: 'image/jpeg', lastModified: Date.now() - i * 1000 });
+    Object.defineProperty(f, 'size', { value: 1800000 + i * 200000 });
+    if (!uploadStore['a-workshop']) uploadStore['a-workshop'] = [];
+    uploadStore['a-workshop'].push(f);
+    renderFileCard('a-workshop', f);
+  });
+
+  ['铝合金外壳.jpg', '不锈钢零件.jpg', '医疗设备配件.jpg'].forEach((name, i) => {
+    const f = new File([''], name, { type: 'image/jpeg', lastModified: Date.now() - i * 1000 });
+    Object.defineProperty(f, 'size', { value: 1500000 + i * 300000 });
+    if (!uploadStore['a-product']) uploadStore['a-product'] = [];
+    uploadStore['a-product'].push(f);
+    renderFileCard('a-product', f);
+  });
+
+  applyDemoFilled = true;
+  formDirty = true;
+  showToast('✅ 演示数据已填充：共 18 个字段 + 8 个模拟文件', 'success');
+}
+
+// ===== Initialize on view change =====
+// Hook into switchView to populate revise form when entering that view
+const origSwitchView = doSwitchView;
+doSwitchView = function(view) {
+  if (view === 'revise') {
+    populateReviseForm();
+  }
+  if (view === 'apply') {
+    clearApplyForm();
+  }
+  origSwitchView(view);
+};
+
+// ===== Init =====
+document.addEventListener('DOMContentLoaded', function() {
+  doSwitchView('apply');
+});
+</script>
+</body>
+</html>
